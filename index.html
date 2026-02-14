@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para mi niña hermosa</title>
+
+<style>
+*{ box-sizing:border-box; }
+
+html,body{
+    margin:0;
+    padding:0;
+    background: radial-gradient(circle at bottom,#2b0f4a,#020205 70%);
+    font-family: Georgia, serif;
+    color:white;
+}
+
+/* ===== CANVAS FONDO ===== */
+canvas{
+    position:fixed;
+    inset:0;
+    z-index:0;
+}
+
+/* ===== CONTENIDO ===== */
+.page{
+    position:relative;
+    z-index:5;
+    width:100%;
+    min-height:100vh;
+    padding:40px 14px 80px;
+    display:flex;
+    justify-content:center;
+}
+
+.card{
+    width:100%;
+    max-width:720px;
+    background:rgba(255,255,255,.08);
+    backdrop-filter:blur(18px);
+    border-radius:24px;
+    border:1px solid rgba(255,255,255,.15);
+    padding:24px 20px;
+    box-shadow:0 0 50px rgba(255,105,180,.25);
+}
+
+h1{
+    text-align:center;
+    color:#ff69b4;
+    font-size:clamp(1.8rem,5vw,2.6rem);
+}
+
+p{
+    font-size:clamp(1rem,4vw,1.2rem);
+    line-height:1.7;
+    opacity:0;
+    transform:translateY(20px);
+    transition:all 1.6s ease;
+}
+
+.show{
+    opacity:1;
+    transform:translateY(0);
+}
+
+.love{
+    margin-top:18px;
+    color:#ffd6f0;
+}
+
+/* ===== BOTON ===== */
+button{
+    width:100%;
+    margin-top:20px;
+    border:none;
+    padding:18px;
+    border-radius:50px;
+    font-size:1.1rem;
+    background:linear-gradient(45deg,#ff69b4,#ff1493);
+    color:white;
+    box-shadow:0 0 30px rgba(255,105,180,.7);
+}
+
+/* ===== MOBILE EXTRA ===== */
+@media (max-width:480px){
+    .page{
+        padding-top:30px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="stars"></canvas>
+<canvas id="hearts"></canvas>
+
+<div class="page">
+
+<div class="card" id="welcome">
+    <h1>Te amo, amorcito…</h1>
+
+    <p class="show">
+        Hay algo importante que quiero decirte…  
+        Presiona el botóncito para escuchar mi corazóncito.
+    </p>
+
+    <button onclick="start()">Abrir mi corazón</button>
+</div>
+
+<div class="card" id="msg" style="display:none;">
+    <h1>Para la chica monita que amo mucho ❤</h1>
+
+    <p id="a">amorcito sé que hoy no puedo abrazarte físicamente.</p>
+    <p id="b">Pero no existe un momento en el que no estés en mi mente.</p>
+    <p id="c" style="color:#ff69b4;font-weight:bold;">
+        Te amo profundamente, y no eres una opción en mi vida…  
+        eres la persona que elijo, siempre.
+    </p>
+
+    <p id="d" class="love">
+        Te extraño de una forma que no puedo explicar con palabras simples.  
+        Extraño tu presencia, tu voz, tu forma de existir conmigo.  
+
+        Lo que siento por ti no es algo pasajero ni temporal.  
+        No es algo que yo dude.  
+        No es algo que yo pueda cambiar por otra persona.  
+
+        Es algo muy firme, muy profundo y completamente real.  
+
+        No eres una opción para mí…  
+        eres mi decisión, eres mi amor. 
+
+        Incluso en la distancia,  
+        mi corazóncito de melon sigue siendo completamente tuyo.  
+
+        Te amo con mi alma, te amo de verdad y con todo lo que soy.
+    </p>
+
+</div>
+
+</div>
+
+<script>
+/* ===== AUDIO LOOP PERFECTO ===== */
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+const notes=[261.63,329.63,392,523.25,392,329];
+let nextTime=0;
+let index=0;
+
+function note(freq,time){
+    const o=audioCtx.createOscillator();
+    const g=audioCtx.createGain();
+    o.type="sine";
+    o.frequency.value=freq;
+    g.gain.setValueAtTime(0.07,time);
+    g.gain.exponentialRampToValueAtTime(0.0001,time+1.6);
+    o.connect(g);
+    g.connect(audioCtx.destination);
+    o.start(time);
+    o.stop(time+1.6);
+}
+
+function music(){
+    while(nextTime < audioCtx.currentTime+0.4){
+        note(notes[index],nextTime);
+        nextTime+=0.8;
+        index=(index+1)%notes.length;
+    }
+    requestAnimationFrame(music);
+}
+
+function start(){
+    welcome.style.display="none";
+    msg.style.display="block";
+
+    audioCtx.resume();
+    nextTime=audioCtx.currentTime;
+    music();
+
+    setTimeout(()=>a.classList.add("show"),500);
+    setTimeout(()=>b.classList.add("show"),2500);
+    setTimeout(()=>c.classList.add("show"),5000);
+    setTimeout(()=>d.classList.add("show"),7500);
+}
+
+/* ===== CANVAS SIZE ===== */
+const starC=document.getElementById("stars");
+const heartC=document.getElementById("hearts");
+
+function resize(){
+    starC.width=innerWidth;
+    starC.height=innerHeight;
+    heartC.width=innerWidth;
+    heartC.height=innerHeight;
+}
+addEventListener("resize",resize);
+resize();
+
+/* ===== STARS ===== */
+const sctx=starC.getContext("2d");
+const stars=[];
+for(let i=0;i<160;i++){
+    stars.push({
+        x:Math.random()*starC.width,
+        y:Math.random()*starC.height,
+        r:Math.random()*2,
+        v:Math.random()*0.4+0.05
+    });
+}
+
+function drawStars(){
+    sctx.clearRect(0,0,starC.width,starC.height);
+    sctx.fillStyle="white";
+    stars.forEach(s=>{
+        sctx.beginPath();
+        sctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+        sctx.fill();
+        s.y-=s.v;
+        if(s.y<0){ s.y=starC.height; s.x=Math.random()*starC.width; }
+    });
+    requestAnimationFrame(drawStars);
+}
+drawStars();
+
+/* ===== HEART TOUCH EFFECT ===== */
+const hctx=heartC.getContext("2d");
+const hearts=[];
+
+function spawn(x,y){
+    for(let i=0;i<6;i++){
+        hearts.push({
+            x,y,
+            size:Math.random()*18+10,
+            vy:Math.random()*1+0.5,
+            a:1
+        });
+    }
+}
+
+addEventListener("pointerdown",e=>spawn(e.clientX,e.clientY));
+
+function drawHearts(){
+    hctx.clearRect(0,0,heartC.width,heartC.height);
+    hearts.forEach((h,i)=>{
+        hctx.globalAlpha=h.a;
+        hctx.fillStyle="#ff69b4";
+        hctx.font=h.size+"px serif";
+        hctx.fillText("❤",h.x,h.y);
+        h.y-=h.vy;
+        h.a-=0.015;
+        if(h.a<=0) hearts.splice(i,1);
+    });
+    hctx.globalAlpha=1;
+    requestAnimationFrame(drawHearts);
+}
+drawHearts();
+</script>
+
+</body>
+</html>
